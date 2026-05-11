@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <title>About — Hollow &amp; Glow</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="assets/styles.css"/>
+  <script src="assets/layout.js"></script>
+</head>
+<body>
+<script>mount.header('about');</script>
+
+<div class="container">
+  <div class="crumbs"><a href="index.html">Home</a> · About</div>
+</div>
+
+<section class="container">
+  <div class="about-hero">
+    <div>
+      <span class="eyebrow">Our studio</span>
+      <h1>A small studio, one stalk at a time.</h1>
+      <p class="lede">
+        Hollow &amp; Glow started in a converted bicycle workshop with three people, two bamboo stalks, and a stubborn
+        belief that lighting could feel less industrial.
+      </p>
+      <p>
+        Today we're a team of seven — woodworkers, electricians, and a designer who can't sit still. We work in small
+        batches, partner with growers in Vietnam and Bali, and replant for every stalk we cut.
+      </p>
+      <a href="shop.html" class="btn btn-primary">Shop the collection</a>
+    </div>
+    <div class="visual" id="about-svg"></div>
+  </div>
+</section>
+
+<section class="section section-alt">
+  <div class="container">
+    <div class="section-head">
+      <div>
+        <span class="eyebrow">How we work</span>
+        <h2>From stalk to lamp</h2>
+      </div>
+    </div>
+    <div style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 32px;" class="steps">
+      <div>
+        <div style="font-family: var(--font-display); font-size: 2.5rem; color: var(--accent); line-height: 1;">01</div>
+        <h4 style="margin-top: 12px;">Source</h4>
+        <p>Moso bamboo, 4–5 years old, harvested by hand from family-run groves we visit twice a year.</p>
+      </div>
+      <div>
+        <div style="font-family: var(--font-display); font-size: 2.5rem; color: var(--accent); line-height: 1;">02</div>
+        <h4 style="margin-top: 12px;">Cure</h4>
+        <p>Each stalk dries for six weeks, then spends a week in a low-temperature kiln to set the moisture.</p>
+      </div>
+      <div>
+        <div style="font-family: var(--font-display); font-size: 2.5rem; color: var(--accent); line-height: 1;">03</div>
+        <h4 style="margin-top: 12px;">Craft</h4>
+        <p>Cut, sanded, oiled, wired — by hand, by the same person from start to finish.</p>
+      </div>
+      <div>
+        <div style="font-family: var(--font-display); font-size: 2.5rem; color: var(--accent); line-height: 1;">04</div>
+        <h4 style="margin-top: 12px;">Inspect</h4>
+        <p>Lit, listened to (loose wires hum), and packed in recycled paper for the journey to you.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="materials" class="section">
+  <div class="container">
+    <div class="hero-grid">
+      <div>
+        <span class="eyebrow">Material</span>
+        <h2>Why bamboo</h2>
+        <p>
+          Bamboo grows up to a meter a day. It captures more carbon than most hardwoods, regenerates from its own
+          roots, and doesn't need replanting. Cut a stalk, and another grows behind it.
+        </p>
+        <p>
+          We work with moso specifically — a thick, tall species with a tight grain that takes oil beautifully.
+          It's strong enough to support a 60 cm pendant from a thin brass cord and warm enough to feel like wood
+          when you touch it.
+        </p>
+      </div>
+      <div class="hero-visual" id="materials-svg"></div>
+    </div>
+  </div>
+</section>
+
+<section id="artisans" class="section section-alt">
+  <div class="container">
+    <div class="section-head">
+      <div>
+        <span class="eyebrow">People</span>
+        <h2>The studio</h2>
+      </div>
+    </div>
+    <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 32px;">
+      <div class="testimonial">
+        <h4>Linh</h4>
+        <p class="muted" style="font-size:0.85rem; margin: 0 0 8px;">Founder &amp; designer</p>
+        <p>Trained as a furniture designer. Started the studio after a year of weaving baskets with her grandmother in Hue.</p>
+      </div>
+      <div class="testimonial">
+        <h4>Tomás</h4>
+        <p class="muted" style="font-size:0.85rem; margin: 0 0 8px;">Master woodworker</p>
+        <p>Twenty years in a Lisbon workshop. Joined us to slow down. Sands every Reed Pendant himself.</p>
+      </div>
+      <div class="testimonial">
+        <h4>Maya</h4>
+        <p class="muted" style="font-size:0.85rem; margin: 0 0 8px;">Electrician &amp; wiring</p>
+        <p>Wires every lamp. Tests every lamp. Has a strong opinion about cord colors (she's right).</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container text-center">
+    <h2>Come find us</h2>
+    <p class="lede" style="max-width:560px; margin: 0 auto 24px;">
+      Our studio is open by appointment most Saturdays. Bring coffee.
+    </p>
+    <a href="contact.html" class="btn btn-primary">Get in touch</a>
+  </div>
+</section>
+
+<script src="assets/app.js"></script>
+<script>
+  document.getElementById("about-svg").innerHTML = svgHero();
+  document.getElementById("materials-svg").innerHTML = svgHero();
+</script>
+
+<script>mount.footer();</script>
+</body>
+</html>

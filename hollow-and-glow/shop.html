@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <title>Shop — Hollow &amp; Glow</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="assets/styles.css"/>
+  <script src="assets/layout.js"></script>
+</head>
+<body>
+<script>mount.header('shop');</script>
+
+<div class="container">
+  <div class="crumbs"><a href="index.html">Home</a> · Shop</div>
+</div>
+
+<section class="section-tight">
+  <div class="container">
+    <span class="eyebrow">The collection</span>
+    <h1 style="margin-bottom: 8px;">All lamps</h1>
+    <p class="lede" style="max-width: 620px;">
+      Pendants, floor lamps, table lamps and wall lights — each hand-finished in our studio.
+      Filter by category, or browse the full collection.
+    </p>
+
+    <div class="filter-bar" id="filter-bar">
+      <button class="filter-chip active" data-cat="all">All</button>
+      <button class="filter-chip" data-cat="Pendants">Pendants</button>
+      <button class="filter-chip" data-cat="Floor Lamps">Floor lamps</button>
+      <button class="filter-chip" data-cat="Table Lamps">Table lamps</button>
+      <button class="filter-chip" data-cat="Wall Lights">Wall lights</button>
+    </div>
+
+    <div class="product-grid" id="grid"></div>
+  </div>
+</section>
+
+<script src="assets/app.js"></script>
+<script>
+  const grid = document.getElementById("grid");
+  const filterBar = document.getElementById("filter-bar");
+
+  function render(category) {
+    const items = category === "all"
+      ? PRODUCTS
+      : PRODUCTS.filter(p => p.category === category);
+    grid.innerHTML = items.map(p => {
+      const badges = p.badges.length
+        ? `<span class="badge badge-accent">${p.badges[0]}</span>` : "";
+      return `<a class="product-card" href="product.html?id=${p.id}">
+        <div class="product-image">${productSvg(p)}<div class="glow"></div></div>
+        <div class="product-category">${p.category}</div>
+        <h3 class="product-name">${p.name}${badges}</h3>
+        <div class="product-price">${fmtMoney(p.price)}</div>
+      </a>`;
+    }).join("");
+  }
+
+  function setActive(cat) {
+    filterBar.querySelectorAll(".filter-chip").forEach(b => {
+      b.classList.toggle("active", b.dataset.cat === cat);
+    });
+  }
+
+  filterBar.addEventListener("click", (e) => {
+    const btn = e.target.closest(".filter-chip");
+    if (!btn) return;
+    const cat = btn.dataset.cat;
+    setActive(cat);
+    render(cat);
+    const url = new URL(window.location);
+    if (cat === "all") url.searchParams.delete("cat");
+    else url.searchParams.set("cat", cat);
+    history.replaceState({}, "", url);
+  });
+
+  // Initial filter from URL
+  const initialCat = getQuery("cat") || "all";
+  setActive(initialCat);
+  render(initialCat);
+</script>
+
+<script>mount.footer();</script>
+</body>
+</html>
