@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <title>Product — Hollow &amp; Glow</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="assets/styles.css"/>
+  <script src="assets/layout.js"></script>
+</head>
+<body>
+<script>mount.header('shop');</script>
+
+<div class="container">
+  <div class="crumbs" id="crumbs"></div>
+</div>
+
+<main class="container" id="product-main">
+  <!-- product detail injected here -->
+</main>
+
+<section class="section">
+  <div class="container">
+    <div class="section-head">
+      <h2>You may also like</h2>
+    </div>
+    <div class="product-grid" id="related-grid"></div>
+  </div>
+</section>
+
+<script src="assets/app.js"></script>
+<script>
+  const id = getQuery("id") || "reed-pendant";
+  const p = PRODUCTS.find(pp => pp.id === id) || PRODUCTS[0];
+
+  document.title = `${p.name} — Hollow & Glow`;
+  document.getElementById("crumbs").innerHTML =
+    `<a href="index.html">Home</a> · <a href="shop.html">Shop</a> · <a href="shop.html?cat=${encodeURIComponent(p.category)}">${p.category}</a> · ${p.name}`;
+
+  // Build a small "gallery" — main + 3 variations (glow on/off + same)
+  const main = `<div class="main">${productSvg(p)}<div class="glow"></div></div>`;
+  const thumbs = `
+    <div class="product-thumbs">
+      <div class="product-thumb active" data-idx="0">${productSvg(p)}</div>
+      <div class="product-thumb" data-idx="1">${productSvg(p, {glow:false})}</div>
+      <div class="product-thumb" data-idx="2">${productSvg(p)}</div>
+      <div class="product-thumb" data-idx="3">${productSvg(p, {glow:false})}</div>
+    </div>`;
+
+  const variantBtns = p.variants.map((v, i) =>
+    `<button class="variant-chip ${i===0?'active':''}" data-variant="${v}">${v}</button>`
+  ).join("");
+
+  const badge = p.badges.length
+    ? `<span class="badge badge-accent" style="margin-left:8px;vertical-align:middle;">${p.badges[0]}</span>` : "";
+
+  document.getElementById("product-main").innerHTML = `
+    <div class="product-detail">
+      <div class="product-gallery">${main}${thumbs}</div>
+      <div>
+        <div class="product-category">${p.category}</div>
+        <h1 style="margin-bottom: 8px;">${p.name}${badge}</h1>
+        <div class="price-large">${fmtMoney(p.price)}</div>
+        <p class="lede" style="margin-top: 20px;">${p.short}</p>
+        <p>${p.desc}</p>
+
+        <div class="form-label" style="margin-top: 20px;">Finish</div>
+        <div class="variant-group" id="variant-group">${variantBtns}</div>
+
+        <div class="form-label">Quantity</div>
+        <div class="qty-control" style="margin-bottom: 24px;">
+          <button class="qty-btn" id="q-dec">−</button>
+          <span class="qty-val" id="q-val">1</span>
+          <button class="qty-btn" id="q-inc">+</button>
+        </div>
+
+        <button class="btn btn-primary btn-lg btn-block" id="add-btn">Add to bag — ${fmtMoney(p.price)}</button>
+
+        <ul class="spec-list">
+          <li><strong>Materials</strong><span>${p.materials}</span></li>
+          <li><strong>Dimensions</strong><span>${p.dimensions}</span></li>
+          <li><strong>Bulb</strong><span>${p.bulb}</span></li>
+          <li><strong>Lead time</strong><span>${p.leadTime}</span></li>
+        </ul>
+      </div>
+    </div>`;
+
+  // Variant selection
+  let selectedVariant = p.variants[0];
+  document.querySelectorAll(".variant-chip").forEach(btn => {
+    btn.addEventListener("click", () => {
+      document.querySelectorAll(".variant-chip").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+      selectedVariant = btn.dataset.variant;
+    });
+  });
+
+  // Thumb selection (cosmetic only)
+  document.querySelectorAll(".product-thumb").forEach(t => {
+    t.addEventListener("click", () => {
+      document.querySelectorAll(".product-thumb").forEach(x => x.classList.remove("active"));
+      t.classList.add("active");
+    });
+  });
+
+  // Qty
+  let qty = 1;
+  const qVal = document.getElementById("q-val");
+  document.getElementById("q-dec").addEventListener("click", () => { qty = Math.max(1, qty - 1); qVal.textContent = qty; });
+  document.getElementById("q-inc").addEventListener("click", () => { qty = qty + 1; qVal.textContent = qty; });
+
+  // Add to cart
+  document.getElementById("add-btn").addEventListener("click", () => {
+    addToCart(p.id, selectedVariant, qty);
+  });
+
+  // Related: 4 other products
+  const related = PRODUCTS.filter(pp => pp.id !== p.id).slice(0, 4);
+  document.getElementById("related-grid").innerHTML = related.map(pp => `
+    <a class="product-card" href="product.html?id=${pp.id}">
+      <div class="product-image">${productSvg(pp)}<div class="glow"></div></div>
+      <div class="product-category">${pp.category}</div>
+      <h3 class="product-name">${pp.name}</h3>
+      <div class="product-price">${fmtMoney(pp.price)}</div>
+    </a>`).join("");
+</script>
+
+<script>mount.footer();</script>
+</body>
+</html>

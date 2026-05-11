@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <title>Checkout — Hollow &amp; Glow</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="assets/styles.css"/>
+  <script src="assets/layout.js"></script>
+</head>
+<body>
+<script>mount.header();</script>
+
+<div class="container">
+  <div class="crumbs"><a href="index.html">Home</a> · <a href="cart.html">Your bag</a> · Checkout</div>
+</div>
+
+<section class="section-tight">
+  <div class="container">
+    <h1>Checkout</h1>
+    <div id="checkout-root"></div>
+  </div>
+</section>
+
+<script src="assets/app.js"></script>
+<script>
+  const root = document.getElementById("checkout-root");
+  const cart = getCart();
+
+  if (cart.length === 0) {
+    root.innerHTML = `
+      <div class="empty-state">
+        <p class="lede">Your bag is empty.</p>
+        <a href="shop.html" class="btn btn-primary">Shop the collection</a>
+      </div>`;
+  } else {
+    const subtotal = cartSubtotal();
+    const shipping = subtotal > 300 ? 0 : 25;
+    const tax = +(subtotal * 0.08).toFixed(2);
+    const total = subtotal + shipping + tax;
+    const user = getUser();
+
+    const summary = cart.map(item => {
+      const p = PRODUCTS.find(pp => pp.id === item.productId);
+      return `<div class="cart-item" style="grid-template-columns: 80px 1fr auto; padding: 14px 0;">
+        <div class="cart-item-image" style="width:80px;height:80px;">${productSvg(p)}</div>
+        <div>
+          <div class="category" style="font-size:0.72rem;color:var(--text-muted);text-transform:uppercase;letter-spacing:0.1em;">${p.category}${item.variant ? ' · '+item.variant : ''}</div>
+          <h4 style="margin:4px 0 0; font-family: var(--font-display); font-size:1rem;">${p.name}</h4>
+          <div class="muted" style="font-size:0.85rem;">Qty ${item.qty}</div>
+        </div>
+        <div style="font-weight:500;">${fmtMoney(p.price * item.qty)}</div>
+      </div>`;
+    }).join("");
+
+    root.innerHTML = `
+      <div class="layout-2col">
+        <form id="checkout-form" novalidate>
+          <h3 style="font-family: var(--font-display); margin-top:0;">Contact</h3>
+          <div class="form-group">
+            <label class="form-label" for="email">Email</label>
+            <input class="form-input" id="email" type="email" required value="${user ? user.email : ''}" placeholder="you@example.com"/>
+          </div>
+
+          <h3 style="font-family: var(--font-display); margin-top:32px;">Shipping address</h3>
+          <div class="form-row">
+            <div class="form-group">
+              <label class="form-label">First name</label>
+              <input class="form-input" id="firstName" required value="${user?.firstName||''}"/>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Last name</label>
+              <input class="form-input" id="lastName" required value="${user?.lastName||''}"/>
+            </div>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Address</label>
+            <input class="form-input" id="address" required placeholder="Street and number"/>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label class="form-label">City</label>
+              <input class="form-input" id="city" required/>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Postal code</label>
+              <input class="form-input" id="postal" required/>
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label class="form-label">Country</label>
+              <select class="form-select" id="country" required>
+                <option value="">Select…</option>
+                <option>United States</option>
+                <option>Canada</option>
+                <option>United Kingdom</option>
+                <option>Germany</option>
+                <option>France</option>
+                <option>Australia</option>
+                <option>Japan</option>
+                <option>Other</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Phone</label>
+              <input class="form-input" id="phone" type="tel"/>
+            </div>
+          </div>
+
+          <h3 style="font-family: var(--font-display); margin-top:32px;">Shipping method</h3>
+          <div class="form-group">
+            <label style="display:flex; gap:12px; align-items:center; padding:14px 16px; border:1px solid var(--border); border-radius: var(--radius); margin-bottom:8px; cursor:pointer;">
+              <input type="radio" name="ship" value="standard" checked/>
+              <div style="flex:1;">
+                <div style="font-weight:500;">Standard · 7–14 days</div>
+                <div class="muted" style="font-size:0.85rem;">Insured, packed in our studio</div>
+              </div>
+              <div style="font-weight:500;">${shipping === 0 ? 'Free' : fmtMoney(shipping)}</div>
+            </label>
+            <label style="display:flex; gap:12px; align-items:center; padding:14px 16px; border:1px solid var(--border); border-radius: var(--radius); cursor:pointer;">
+              <input type="radio" name="ship" value="express"/>
+              <div style="flex:1;">
+                <div style="font-weight:500;">Express · 3–5 days</div>
+                <div class="muted" style="font-size:0.85rem;">Fragile-rated courier</div>
+              </div>
+              <div style="font-weight:500;">${fmtMoney(45)}</div>
+            </label>
+          </div>
+
+          <h3 style="font-family: var(--font-display); margin-top:32px;">Payment</h3>
+          <div class="alert alert-info">
+            This is a demo checkout — no real payment will be processed. Use any 16-digit number.
+          </div>
+          <div class="form-group">
+            <label class="form-label">Card number</label>
+            <input class="form-input" id="card" placeholder="4242 4242 4242 4242" inputmode="numeric"/>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label class="form-label">Expiry (MM/YY)</label>
+              <input class="form-input" id="expiry" placeholder="08/29"/>
+            </div>
+            <div class="form-group">
+              <label class="form-label">CVC</label>
+              <input class="form-input" id="cvc" placeholder="123" inputmode="numeric"/>
+            </div>
+          </div>
+
+          <button type="submit" class="btn btn-primary btn-lg btn-block" style="margin-top:24px;">
+            Place order — <span id="btn-total">${fmtMoney(total)}</span>
+          </button>
+          <p class="form-hint" style="text-align:center; margin-top:12px;">
+            By placing your order, you agree to our Terms and Privacy Policy.
+          </p>
+        </form>
+
+        <aside class="summary-card">
+          <h3 style="margin-top:0; font-family: var(--font-display);">Your order</h3>
+          ${summary}
+          <div class="divider"></div>
+          <div class="summary-row"><span>Subtotal</span><span>${fmtMoney(subtotal)}</span></div>
+          <div class="summary-row muted"><span>Shipping</span><span id="sum-ship">${shipping === 0 ? 'Free' : fmtMoney(shipping)}</span></div>
+          <div class="summary-row muted"><span>Estimated tax</span><span>${fmtMoney(tax)}</span></div>
+          <div class="summary-row total"><span>Total</span><span id="sum-total">${fmtMoney(total)}</span></div>
+        </aside>
+      </div>`;
+
+    // Shipping method recalc
+    const shipRadios = document.querySelectorAll('input[name="ship"]');
+    shipRadios.forEach(r => r.addEventListener("change", () => {
+      const expressCost = 45;
+      const newShip = r.value === "express" ? expressCost : (subtotal > 300 ? 0 : 25);
+      const newTotal = subtotal + newShip + tax;
+      document.getElementById("sum-ship").textContent = newShip === 0 ? 'Free' : fmtMoney(newShip);
+      document.getElementById("sum-total").textContent = fmtMoney(newTotal);
+      document.getElementById("btn-total").textContent = fmtMoney(newTotal);
+    }));
+
+    // Submit handler
+    document.getElementById("checkout-form").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const email = document.getElementById("email").value.trim();
+      const firstName = document.getElementById("firstName").value.trim();
+      const lastName = document.getElementById("lastName").value.trim();
+      const address = document.getElementById("address").value.trim();
+      const city = document.getElementById("city").value.trim();
+      const postal = document.getElementById("postal").value.trim();
+      const country = document.getElementById("country").value;
+      const card = document.getElementById("card").value.replace(/\s/g, "");
+
+      if (!email || !firstName || !lastName || !address || !city || !postal || !country) {
+        toast("Please fill in all required fields.");
+        return;
+      }
+      if (card.length < 12) {
+        toast("Card number looks too short.");
+        return;
+      }
+
+      // Save order
+      const shipChoice = document.querySelector('input[name="ship"]:checked').value;
+      const shipCost = shipChoice === "express" ? 45 : (subtotal > 300 ? 0 : 25);
+      const order = {
+        id: "HG-" + Date.now().toString().slice(-7),
+        date: new Date().toISOString(),
+        email, firstName, lastName,
+        items: cart,
+        subtotal, shipping: shipCost, tax,
+        total: subtotal + shipCost + tax,
+        status: "Confirmed",
+        shippingMethod: shipChoice
+      };
+      saveOrder(order);
+
+      // Auto-link to account if email matches an existing user
+      const existing = getUser();
+      if (!existing) {
+        setUser({ email, firstName, lastName });
+      }
+
+      clearCart();
+      window.location.href = `account.html?order=${order.id}`;
+    });
+  }
+</script>
+
+<script>mount.footer();</script>
+</body>
+</html>

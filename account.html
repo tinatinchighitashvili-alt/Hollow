@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <title>Account — Hollow &amp; Glow</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="assets/styles.css"/>
+  <script src="assets/layout.js"></script>
+</head>
+<body>
+<script>mount.header();</script>
+
+<main id="account-root"></main>
+
+<script src="assets/app.js"></script>
+<script>
+  const root = document.getElementById("account-root");
+  const user = getUser();
+  const orderIdFromCheckout = getQuery("order");
+
+  function renderAuth() {
+    root.innerHTML = `
+      <div class="auth-wrap">
+        <div class="auth-card">
+          <div class="tabs" id="auth-tabs">
+            <button class="tab active" data-tab="signin">Sign in</button>
+            <button class="tab" data-tab="register">Create account</button>
+          </div>
+
+          <div class="tab-panel active" data-panel="signin">
+            <h1>Welcome back</h1>
+            <p class="sub">Sign in to track orders and save addresses.</p>
+            <form id="signin-form">
+              <div class="form-group">
+                <label class="form-label">Email</label>
+                <input class="form-input" id="si-email" type="email" required/>
+              </div>
+              <div class="form-group">
+                <label class="form-label">Password</label>
+                <input class="form-input" id="si-password" type="password" required/>
+                <div class="form-hint">Demo: any password works.</div>
+              </div>
+              <button type="submit" class="btn btn-primary btn-block btn-lg">Sign in</button>
+            </form>
+            <div class="auth-switch">
+              New here? <a href="#" data-go="register">Create an account</a>
+            </div>
+          </div>
+
+          <div class="tab-panel" data-panel="register">
+            <h1>Create account</h1>
+            <p class="sub">It takes a moment. We'll save your orders and shipping address.</p>
+            <form id="register-form">
+              <div class="form-row">
+                <div class="form-group">
+                  <label class="form-label">First name</label>
+                  <input class="form-input" id="r-first" required/>
+                </div>
+                <div class="form-group">
+                  <label class="form-label">Last name</label>
+                  <input class="form-input" id="r-last" required/>
+                </div>
+              </div>
+              <div class="form-group">
+                <label class="form-label">Email</label>
+                <input class="form-input" id="r-email" type="email" required/>
+              </div>
+              <div class="form-group">
+                <label class="form-label">Password</label>
+                <input class="form-input" id="r-password" type="password" required minlength="6"/>
+                <div class="form-hint">At least 6 characters.</div>
+              </div>
+              <button type="submit" class="btn btn-primary btn-block btn-lg">Create account</button>
+            </form>
+            <div class="auth-switch">
+              Already have an account? <a href="#" data-go="signin">Sign in</a>
+            </div>
+          </div>
+        </div>
+      </div>`;
+
+    // tabs
+    const tabs = document.querySelectorAll(".tab");
+    const panels = document.querySelectorAll(".tab-panel");
+    function setTab(name) {
+      tabs.forEach(t => t.classList.toggle("active", t.dataset.tab === name));
+      panels.forEach(p => p.classList.toggle("active", p.dataset.panel === name));
+    }
+    tabs.forEach(t => t.addEventListener("click", () => setTab(t.dataset.tab)));
+    document.querySelectorAll("[data-go]").forEach(a => a.addEventListener("click", (e) => { e.preventDefault(); setTab(a.dataset.go); }));
+
+    // submit
+    document.getElementById("signin-form").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const email = document.getElementById("si-email").value.trim();
+      if (!email) return;
+      setUser({ email, firstName: email.split("@")[0], lastName: "" });
+      renderDashboard();
+    });
+    document.getElementById("register-form").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const firstName = document.getElementById("r-first").value.trim();
+      const lastName = document.getElementById("r-last").value.trim();
+      const email = document.getElementById("r-email").value.trim();
+      if (!firstName || !email) return;
+      setUser({ email, firstName, lastName });
+      toast("Account created — welcome!");
+      renderDashboard();
+    });
+  }
+
+  function renderDashboard() {
+    const u = getUser();
+    const orders = getOrders();
+
+    const justOrdered = orderIdFromCheckout
+      ? orders.find(o => o.id === orderIdFromCheckout)
+      : null;
+
+    const confirmation = justOrdered ? `
+      <div class="alert alert-success">
+        <strong>Order ${justOrdered.id} placed.</strong> Confirmation sent to ${justOrdered.email}.
+        We'll email you a tracking link when it ships.
+      </div>` : "";
+
+    const orderRows = orders.length === 0 ? `
+      <div class="empty-state" style="padding: 40px 0; text-align:left;">
+        <p class="lede">No orders yet. <a href="shop.html">Browse the collection →</a></p>
+      </div>` :
+      orders.map(o => {
+        const itemNames = o.items.map(i => {
+          const p = PRODUCTS.find(pp => pp.id === i.productId);
+          return p ? `${i.qty} × ${p.name}` : '';
+        }).join(", ");
+        return `<div class="order-row">
+          <div>
+            <div class="order-meta">${new Date(o.date).toLocaleDateString(undefined,{year:'numeric',month:'short',day:'numeric'})} · #${o.id}</div>
+            <h4>${itemNames}</h4>
+            <span class="status">${o.status}</span>
+          </div>
+          <div style="text-align:right;">
+            <div style="font-weight:500; font-size:1.05rem;">${fmtMoney(o.total)}</div>
+            <div class="muted" style="font-size:0.82rem;">${o.shippingMethod === 'express' ? 'Express' : 'Standard'} shipping</div>
+          </div>
+        </div>`;
+      }).join("");
+
+    root.innerHTML = `
+      <div class="container" style="padding: 56px 24px 96px;">
+        ${confirmation}
+        <div style="margin-bottom: 32px;">
+          <span class="eyebrow">Your account</span>
+          <h1 style="margin: 4px 0 4px;">Hello, ${u.firstName || u.email}</h1>
+          <p class="lede">${u.email}</p>
+        </div>
+        <div class="account-grid">
+          <ul class="account-nav">
+            <li><a href="#orders" class="active">Orders</a></li>
+            <li><a href="#profile">Profile</a></li>
+            <li><a href="#addresses">Addresses</a></li>
+            <li><a href="#" id="signout-link">Sign out</a></li>
+          </ul>
+          <div>
+            <section id="orders">
+              <h2 style="margin-top:0;">Order history</h2>
+              ${orderRows}
+            </section>
+
+            <section id="profile" style="margin-top:48px;">
+              <h2>Profile</h2>
+              <form id="profile-form" style="max-width: 520px;">
+                <div class="form-row">
+                  <div class="form-group">
+                    <label class="form-label">First name</label>
+                    <input class="form-input" id="p-first" value="${u.firstName||''}"/>
+                  </div>
+                  <div class="form-group">
+                    <label class="form-label">Last name</label>
+                    <input class="form-input" id="p-last" value="${u.lastName||''}"/>
+                  </div>
+                </div>
+                <div class="form-group">
+                  <label class="form-label">Email</label>
+                  <input class="form-input" id="p-email" value="${u.email||''}"/>
+                </div>
+                <button class="btn btn-primary" type="submit">Save changes</button>
+              </form>
+            </section>
+
+            <section id="addresses" style="margin-top:48px;">
+              <h2>Saved addresses</h2>
+              <p class="muted">${u.address ? '1 address on file.' : 'No saved addresses yet — your next checkout will save one here.'}</p>
+            </section>
+          </div>
+        </div>
+      </div>`;
+
+    document.getElementById("signout-link").addEventListener("click", (e) => {
+      e.preventDefault();
+      signOut();
+      toast("Signed out.");
+      renderAuth();
+    });
+    document.getElementById("profile-form").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const next = {
+        ...u,
+        firstName: document.getElementById("p-first").value.trim(),
+        lastName: document.getElementById("p-last").value.trim(),
+        email: document.getElementById("p-email").value.trim()
+      };
+      setUser(next);
+      toast("Profile updated.");
+    });
+  }
+
+  if (user) renderDashboard();
+  else renderAuth();
+</script>
+
+<script>mount.footer();</script>
+</body>
+</html>
